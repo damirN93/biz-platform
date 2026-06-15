@@ -5,6 +5,7 @@ export const coffeeShop = {
   slug: 'coffee-shop',
   name: 'Кофейня',
   city: 'almaty',
+  tags: ['food'], // для фильтрации шагов роадмапа (СЭС, разрешения общепита)
   reserveRate: 0.3, // рекомендованный резерв к смете старта
 
   assumptions: [
