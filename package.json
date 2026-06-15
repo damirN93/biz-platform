@@ -1,0 +1,10 @@
+{
+  "name": "biz-platform",
+  "version": "0.1.0",
+  "description": "Платформа готовых финансовых моделей для старта МСБ в Казахстане",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}
