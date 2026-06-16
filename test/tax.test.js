@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { payrollBurden, regimeTax, turnoverTaxRate } from '../src/engine/tax.js';
+import { payrollBurden, regimeTax, turnoverTaxRate, payrollBreakdown } from '../src/engine/tax.js';
 import { loadTaxRules } from '../src/data/loadTaxRules.js';
 
 const tax = loadTaxRules();
@@ -19,6 +19,17 @@ test('налог с оборота для упрощёнки и самозаня
   assert.equal(turnoverTaxRate('simplified', tax), 0.04);
   assert.equal(turnoverTaxRate('self_employed', tax), 0.04);
   assert.equal(turnoverTaxRate('general', tax), 0);
+});
+
+test('payrollBreakdown: на руки, удержания и стоимость для работодателя', () => {
+  const b = payrollBreakdown(220000, 'simplified', tax);
+  assert.equal(b.opv, 22000); // 10%
+  assert.equal(b.vosms, 4400); // 2%
+  assert.equal(b.ipn, 6385); // 10% от (220000 − 22000 − 4400 − 129750)
+  assert.equal(b.net, 187215); // на руки
+  assert.equal(b.employeeTotal, 32785);
+  assert.equal(b.employerTotal, 25300); // 11.5% сверху
+  assert.equal(b.totalCost, 245300); // полная стоимость = gross × 1.115
 });
 
 test('regimeTax: упрощёнка с оборота, ОУР с прибыли', () => {

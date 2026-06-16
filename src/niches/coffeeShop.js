@@ -17,6 +17,8 @@ export const coffeeShop = {
     { key: 'staffCount', label: 'Сотрудников (бариста)', default: 2, min: 1, max: 10 },
     { key: 'salaryGross', label: 'Зарплата бариста, ₸/мес (gross)', default: 220000, min: 85000, max: 500000 },
     { key: 'foodcostRate', label: 'Фудкост, доля выручки', default: 0.3, min: 0.15, max: 0.5 },
+    { key: 'utilities', label: 'Коммуналка, ₸/мес', default: 80000, min: 0, max: 400000 },
+    { key: 'marketing', label: 'Маркетинг, ₸/мес', default: 60000, min: 0, max: 500000 },
     { key: 'rampUpMonths', label: 'Выход на плановую выручку, мес', default: 5, min: 0, max: 12 },
   ],
 
@@ -32,8 +34,8 @@ export const coffeeShop = {
     { key: 'rent', label: 'Аренда', formula: 'areaSqm * rentPerSqm' },
     { key: 'payroll', label: 'ФОТ + взносы', formula: 'staffCount * salaryGross * payrollBurden' },
     { key: 'cogs', label: 'Сырьё (фудкост)', formula: 'revenue * foodcostRate' },
-    { key: 'utilities', label: 'Коммуналка', default: 80000 },
-    { key: 'marketing', label: 'Маркетинг', default: 60000 },
+    { key: 'utilities', label: 'Коммуналка', formula: 'utilities' },
+    { key: 'marketing', label: 'Маркетинг', formula: 'marketing' },
   ],
 
   revenueDrivers: [

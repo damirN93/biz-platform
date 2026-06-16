@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { runModel } from '../../../src/engine/model.js';
+import { payrollBreakdown } from '../../../src/engine/tax.js';
 import { coffeeShop } from '../../../src/niches/coffeeShop.js';
 import taxRules from '../../../data/tax-rules-2026.json';
 import AssumptionSlider from '../components/AssumptionSlider.jsx';
@@ -17,6 +18,8 @@ const DISPLAY = {
   staffCount: { step: 1, unit: '', text: (v) => v },
   salaryGross: { step: 5000, unit: '₸', text: (v) => nf.format(v) },
   foodcostRate: { step: 0.01, unit: '%', text: (v) => Math.round(v * 100) },
+  utilities: { step: 5000, unit: '₸', text: (v) => nf.format(v) },
+  marketing: { step: 5000, unit: '₸', text: (v) => nf.format(v) },
   rampUpMonths: { step: 1, unit: 'мес', text: (v) => v },
 };
 
@@ -26,11 +29,24 @@ const REGIMES = [
   { key: 'general', label: 'ОУР' },
 ];
 
+// Поля раскрываются группами, а не все сразу
+const STEPS = [
+  { title: 'Доход', keys: ['avgCheck', 'checksPerDay', 'workDays'] },
+  { title: 'Помещение', keys: ['areaSqm', 'rentPerSqm'] },
+  { title: 'Персонал', keys: ['staffCount', 'salaryGross'] },
+  { title: 'Текущие расходы', keys: ['foodcostRate', 'utilities', 'marketing'] },
+  { title: 'Стартовые вложения', keys: ['__capex__', 'rampUpMonths'] },
+];
+
 const defaults = Object.fromEntries(coffeeShop.assumptions.map((a) => [a.key, a.default]));
+const capexDefaults = Object.fromEntries(coffeeShop.capex.map((c) => [c.key, c.default]));
+const byKey = Object.fromEntries(coffeeShop.assumptions.map((a) => [a.key, a]));
 
 export default function ModelScreen() {
   const [regime, setRegime] = useState('simplified');
   const [values, setValues] = useState(defaults);
+  const [capex, setCapex] = useState(capexDefaults);
+  const [revealed, setRevealed] = useState(1);
 
   const overrides = useMemo(() => {
     const o = {};
@@ -38,14 +54,63 @@ export default function ModelScreen() {
     return o;
   }, [values]);
 
+  const capexOverrides = useMemo(() => {
+    const o = {};
+    for (const c of coffeeShop.capex) if (capex[c.key] !== c.default) o[c.key] = capex[c.key];
+    return o;
+  }, [capex]);
+
   const result = useMemo(
-    () => runModel(coffeeShop, overrides, { regime, horizonMonths: 36, taxRules }),
-    [overrides, regime],
+    () => runModel(coffeeShop, overrides, { regime, horizonMonths: 36, taxRules, capexOverrides }),
+    [overrides, regime, capexOverrides],
   );
 
   const s = result.summary;
   const steady = result.months[result.months.length - 1];
   const setVal = (key, v) => setValues((prev) => ({ ...prev, [key]: v }));
+  const setCap = (key, v) => setCapex((prev) => ({ ...prev, [key]: v }));
+
+  const bd = payrollBreakdown(values.salaryGross, regime, taxRules);
+  const foodcostAmount = result.plannedRevenue * values.foodcostRate;
+
+  const renderField = (key) => {
+    if (key === '__capex__') {
+      return (
+        <div key="capex" className="capex-block">
+          {coffeeShop.capex.map((c) => (
+            <div className="capex-row" key={c.key}>
+              <label>{c.label}</label>
+              <input
+                className="capex-input"
+                type="number"
+                min={0}
+                step={10000}
+                value={capex[c.key]}
+                onChange={(e) => setCap(c.key, Number(e.target.value) || 0)}
+              />
+            </div>
+          ))}
+          <div className="capex-total"><span>Итого вложений (+резерв 30%)</span><span>{tenge(s.initialInvestment)}</span></div>
+        </div>
+      );
+    }
+    const a = byKey[key];
+    const d = DISPLAY[key];
+    let hint = null;
+    if (key === 'checksPerDay' && s.breakEvenUnits) hint = `Безубыточность ≈ ${s.breakEvenUnits.value} ${s.breakEvenUnits.label}`;
+    if (key === 'salaryGross') hint = `На руки ≈ ${tenge(bd.net)} · налоги/взносы ≈ ${tenge(bd.employeeTotal + bd.employerTotal)} · бизнесу ≈ ${tenge(bd.totalCost)}`;
+    if (key === 'foodcostRate') hint = `Зёрна, молоко, стаканы, выпечка: ${percent(values.foodcostRate)} выручки ≈ ${tenge(foodcostAmount)}/мес`;
+    return (
+      <AssumptionSlider
+        key={key}
+        def={a}
+        value={values[key]}
+        display={{ step: d.step, unit: d.unit, text: d.text(values[key]) }}
+        onChange={(v) => setVal(key, v)}
+        hint={hint}
+      />
+    );
+  };
 
   return (
     <>
@@ -65,20 +130,23 @@ export default function ModelScreen() {
             ))}
           </div>
 
-          <p className="pt">Допущения</p>
-          {coffeeShop.assumptions.map((a) => {
-            const d = DISPLAY[a.key];
-            return (
-              <AssumptionSlider
-                key={a.key}
-                def={a}
-                value={values[a.key]}
-                display={{ step: d.step, unit: d.unit, text: d.text(values[a.key]) }}
-                onChange={(v) => setVal(a.key, v)}
-                hint={a.key === 'checksPerDay' && s.breakEvenUnits ? `Безубыточность ≈ ${s.breakEvenUnits.value} ${s.breakEvenUnits.label}` : null}
-              />
-            );
-          })}
+          <div className="step-counter">Шаг {Math.min(revealed, STEPS.length)} из {STEPS.length} · заполняйте по порядку</div>
+
+          {STEPS.slice(0, revealed).map((step, i) => (
+            <div className="step-group" key={step.title}>
+              <p className="step-title"><span className="n">{i + 1}</span>{step.title}</p>
+              {step.keys.map(renderField)}
+            </div>
+          ))}
+
+          {revealed < STEPS.length ? (
+            <>
+              <button className="next-btn" onClick={() => setRevealed((r) => r + 1)}>
+                Далее: {STEPS[revealed].title} →
+              </button>
+              <button className="reveal-all" onClick={() => setRevealed(STEPS.length)}>показать все поля сразу</button>
+            </>
+          ) : null}
         </div>
 
         <div className="right">
@@ -105,11 +173,20 @@ export default function ModelScreen() {
               <span className="k neg">− Налог</span><span className="n neg">−{tenge(steady.tax)}</span>
               <span className="k tot">Чистая прибыль</span><span className="n tot">{tenge(steady.netProfit)}</span>
             </div>
+
+            <details className="explain">
+              <summary>Как считается налог?</summary>
+              <p>
+                Упрощёнка и самозанятый — {percent(taxRules.regimes.simplified.rate)} с оборота (выручки).
+                ОУР — 20% КПН с прибыли (другая база), плюс соцналог 6% к ФОТ. Поэтому при смене режима строка налога меняется.
+              </p>
+            </details>
+
             {s.vat.registrationRequired && (
               <div className="warn">⚠ НДС обязателен при обороте {compact(s.vat.annualRevenue)} ₸/год (порог {compact(s.vat.thresholdTenge)} ₸)</div>
             )}
             <div className="note">
-              Это превью на демо-допущениях. Дефолты по чеку и трафику оптимистичны — для своего проекта подставьте реальные цифры.
+              Затраты указаны как денежные суммы (с НДС, как платит неплательщик НДС). Полный расчёт НДС для оборотов выше порога — в работе; пока прибыль для таких сценариев слегка завышена.
             </div>
           </div>
         </div>

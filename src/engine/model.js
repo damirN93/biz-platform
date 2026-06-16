@@ -53,11 +53,15 @@ export function runModel(niche, overrides = {}, opts) {
   const scope = resolveAssumptions(niche, overrides);
   scope.payrollBurden = payrollBurden(regime, taxRules);
 
-  // CAPEX
+  // CAPEX (статьи можно переопределить через opts.capexOverrides)
+  const capexOverrides = opts.capexOverrides ?? {};
+  for (const key of Object.keys(capexOverrides)) {
+    if (!niche.capex.some((c) => c.key === key)) throw new Error(`Неизвестная статья CAPEX: "${key}"`);
+  }
   const capexBreakdown = niche.capex.map((c) => ({
     key: c.key,
     label: c.label,
-    amount: round(c.default),
+    amount: round(capexOverrides[c.key] ?? c.default),
   }));
   const capexTotal = capexBreakdown.reduce((s, c) => s + c.amount, 0);
   const reserveRate = niche.reserveRate ?? 0;

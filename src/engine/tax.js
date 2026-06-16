@@ -43,6 +43,34 @@ export function regimeTax(regime, { revenue, profitBeforeTax }, taxRules) {
   }
 }
 
+/**
+ * Разбивка одной зарплаты: что получает сотрудник на руки, сколько удержано
+ * и сколько работодатель платит сверху. gross — начисленная зарплата.
+ * Упрощённо: без предельных баз (потолков) взносов — для прикидки.
+ */
+export function payrollBreakdown(gross, regime, taxRules) {
+  const m = taxRules.baseUnits.mrp.value;
+  const emp = taxRules.payroll.fromEmployee;
+  const opv = gross * emp.opv.rate;
+  const vosms = gross * emp.vosms.rate;
+  const deduction = taxRules.payroll.deductions.standardDeductionMrp * m;
+  const ipnBase = Math.max(0, gross - opv - vosms - deduction);
+  const ipn = ipnBase * emp.ipn.rate;
+  const net = gross - opv - vosms - ipn;
+  const employeeTotal = opv + vosms + ipn;
+  const employerTotal = gross * (payrollBurden(regime, taxRules) - 1);
+  return {
+    gross,
+    opv: Math.round(opv),
+    vosms: Math.round(vosms),
+    ipn: Math.round(ipn),
+    net: Math.round(net),
+    employeeTotal: Math.round(employeeTotal),
+    employerTotal: Math.round(employerTotal),
+    totalCost: Math.round(gross + employerTotal),
+  };
+}
+
 /** Ставка налога с оборота для режима (0 для ОУР — там налог с прибыли). */
 export function turnoverTaxRate(regime, taxRules) {
   const r = taxRules.regimes;

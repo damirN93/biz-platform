@@ -76,6 +76,23 @@ test('overrides меняют результат; неизвестный ключ
   assert.throws(() => runCoffee({ notAKey: 1 }), /Неизвестное допущение/);
 });
 
+test('переопределение статьи CAPEX меняет старт; неизвестная статья — ошибка', () => {
+  const r = runModel(coffeeShop, {}, { regime: 'simplified', taxRules, capexOverrides: { equipment: 1_500_000 } });
+  assert.equal(r.capex.total, 4_725_000); // 6 657 000 − 3 432 000 + 1 500 000
+  assert.equal(r.capex.initialInvestment, 6_142_500); // +30% резерв
+  assert.throws(
+    () => runModel(coffeeShop, {}, { regime: 'simplified', taxRules, capexOverrides: { nope: 1 } }),
+    /Неизвестная статья CAPEX/,
+  );
+});
+
+test('редактируемые коммуналка/маркетинг как допущения', () => {
+  const base = runCoffee();
+  const cut = runCoffee({ utilities: 40000, marketing: 0 });
+  // снизили постоянные на 100 000 -> прибыль выше ровно на 100 000
+  assert.equal(cut.summary.steadyStateNetProfit - base.summary.steadyStateNetProfit, 100000);
+});
+
 test('режим ОУР даёт другой налог (с прибыли)', () => {
   const r = runModel(coffeeShop, {}, { regime: 'general', horizonMonths: 36, taxRules });
   const steady = r.months[r.months.length - 1];
