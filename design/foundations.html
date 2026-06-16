@@ -1,0 +1,75 @@
+<!-- @dsCard group="Основы" name="Токены: цвет, типографика, отступы" -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --brand:#1453F0;--brand-ink:#0B2E8A;--brand-soft:#EAF0FF;--accent:#E8A317;
+  --success:#16A34A;--success-bg:#ECFDF3;--danger:#DC2626;--danger-bg:#FEF2F2;
+  --bg:#F6F8FC;--surface:#FFFFFF;--ink:#0F172A;--muted:#64748B;--border:#E6EBF2;
+  --r-lg:16px;--r-md:12px;--r-sm:8px;
+  --sh:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);
+  --font:'Inter','Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);padding:28px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 24px}
+.sec{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:24px 0 10px;font-weight:600}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.sw{width:120px}
+.sw .chip{height:56px;border-radius:var(--r-md);border:1px solid var(--border)}
+.sw .n{font-size:12px;margin-top:6px;font-weight:600}
+.sw .h{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.type p{margin:0 0 8px}
+.t-display{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.t-h2{font-size:20px;font-weight:700}
+.t-body{font-size:15px}
+.t-cap{font-size:12px;color:var(--muted)}
+.t-num{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.spaces{display:flex;align-items:flex-end;gap:10px}
+.sp{background:var(--brand-soft);border:1px solid var(--brand);border-radius:4px}
+.sp span{display:block;text-align:center;font-size:11px;color:var(--muted);margin-top:4px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);padding:20px}
+</style>
+</head>
+<body>
+  <h1>Финмодели МСБ — визуальный язык</h1>
+  <p class="sub">Спокойный, «банковский» по доверию, но дружелюбный для начинающих предпринимателей. Кириллица — Inter.</p>
+
+  <div class="card">
+    <div class="sec">Цвет</div>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#1453F0"></div><div class="n">Brand</div><div class="h">#1453F0</div></div>
+      <div class="sw"><div class="chip" style="background:#0B2E8A"></div><div class="n">Brand ink</div><div class="h">#0B2E8A</div></div>
+      <div class="sw"><div class="chip" style="background:#E8A317"></div><div class="n">Accent</div><div class="h">#E8A317</div></div>
+      <div class="sw"><div class="chip" style="background:#16A34A"></div><div class="n">Success</div><div class="h">#16A34A</div></div>
+      <div class="sw"><div class="chip" style="background:#DC2626"></div><div class="n">Danger</div><div class="h">#DC2626</div></div>
+      <div class="sw"><div class="chip" style="background:#0F172A"></div><div class="n">Ink</div><div class="h">#0F172A</div></div>
+      <div class="sw"><div class="chip" style="background:#64748B"></div><div class="n">Muted</div><div class="h">#64748B</div></div>
+      <div class="sw"><div class="chip" style="background:#F6F8FC"></div><div class="n">Bg</div><div class="h">#F6F8FC</div></div>
+    </div>
+
+    <div class="sec">Типографика</div>
+    <div class="type">
+      <p class="t-display">3 900 000 ₸ — выручка/мес</p>
+      <p class="t-h2">Заголовок раздела</p>
+      <p class="t-num">41,6%</p>
+      <p class="t-body">Основной текст — пояснения к допущениям и расчётам.</p>
+      <p class="t-cap">Подпись · источник данных · 2026</p>
+    </div>
+
+    <div class="sec">Отступы (4 → 48)</div>
+    <div class="spaces">
+      <div><div class="sp" style="width:4px;height:24px"></div><span>4</span></div>
+      <div><div class="sp" style="width:8px;height:32px"></div><span>8</span></div>
+      <div><div class="sp" style="width:12px;height:40px"></div><span>12</span></div>
+      <div><div class="sp" style="width:16px;height:48px"></div><span>16</span></div>
+      <div><div class="sp" style="width:24px;height:60px"></div><span>24</span></div>
+      <div><div class="sp" style="width:32px;height:72px"></div><span>32</span></div>
+      <div><div class="sp" style="width:48px;height:88px"></div><span>48</span></div>
+    </div>
+  </div>
+</body>
+</html>

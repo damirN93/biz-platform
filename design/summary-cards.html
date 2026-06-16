@@ -1,0 +1,40 @@
+<!-- @dsCard group="Компоненты" name="Карточки итогов (KPI)" -->
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><style>
+:root{--brand:#1453F0;--brand-ink:#0B2E8A;--brand-soft:#EAF0FF;--accent:#E8A317;--success:#16A34A;--success-bg:#ECFDF3;--danger:#DC2626;--danger-bg:#FEF2F2;--bg:#F6F8FC;--surface:#FFFFFF;--ink:#0F172A;--muted:#64748B;--border:#E6EBF2;--r-lg:16px;--sh:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);--font:'Inter','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);padding:28px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:560px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);padding:18px}
+.kpi .cap{font-size:12px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px}
+.kpi .big{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:10px;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:4px}
+.dot{width:8px;height:8px;border-radius:50%}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;margin-top:10px}
+.pill.warn{background:var(--danger-bg);color:var(--danger)}
+.pill.ok{background:var(--success-bg);color:var(--success)}
+.accent{border-top:3px solid var(--accent)}
+</style></head><body>
+<div class="grid">
+  <div class="kpi">
+    <div class="cap"><span class="dot" style="background:var(--brand)"></span>Стартовые инвестиции</div>
+    <div class="big">8 654 100 ₸</div>
+    <div class="sub">с резервом 30%</div>
+  </div>
+  <div class="kpi">
+    <div class="cap"><span class="dot" style="background:var(--success)"></span>Чистая прибыль/мес</div>
+    <div class="big">1 623 400 ₸</div>
+    <div class="sub">на устойчивом режиме</div>
+  </div>
+  <div class="kpi accent">
+    <div class="cap"><span class="dot" style="background:var(--accent)"></span>Окупаемость</div>
+    <div class="big">9 мес</div>
+    <div class="sub">когда накопленный поток ≥ 0</div>
+  </div>
+  <div class="kpi">
+    <div class="cap"><span class="dot" style="background:var(--brand-ink)"></span>Рентабельность</div>
+    <div class="big">41,6%</div>
+    <div class="sub">чистая прибыль ÷ выручка</div>
+    <span class="pill warn">⚠ НДС обязателен · оборот 46,8 млн ₸/год</span>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,39 @@
+<!-- @dsCard group="Компоненты" name="График: денежный поток и окупаемость" -->
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><style>
+:root{--brand:#1453F0;--success:#16A34A;--danger:#DC2626;--bg:#F6F8FC;--surface:#FFFFFF;--ink:#0F172A;--muted:#64748B;--border:#E6EBF2;--r-lg:16px;--sh:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);--font:'Inter','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);padding:28px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);padding:20px;max-width:680px}
+.h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.h .t{font-size:15px;font-weight:700}
+.h .l{font-size:12px;color:var(--muted)}
+.leg{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:10px}
+.leg b{font-weight:600;color:var(--ink)}
+.leg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+</style></head><body>
+<div class="card">
+  <div class="h"><span class="t">Накопленный денежный поток</span><span class="l">горизонт 18 мес · ₸</span></div>
+  <svg viewBox="0 0 640 300" width="100%">
+    <rect x="56" y="20" width="282" height="240" fill="#FEF2F2"/>
+    <rect x="338" y="20" width="282" height="240" fill="#ECFDF3"/>
+    <text x="60" y="36" font-size="11" fill="#DC2626" font-family="Inter,sans-serif">возврат вложений</text>
+    <text x="614" y="36" font-size="11" fill="#16A34A" text-anchor="end" font-family="Inter,sans-serif">чистая прибыль</text>
+    <line x1="56" y1="180" x2="620" y2="180" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="48" y="184" font-size="10" fill="#94A3B8" text-anchor="end" font-family="Inter,sans-serif">0</text>
+    <line x1="338" y1="20" x2="338" y2="260" stroke="#1453F0" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <circle cx="338" cy="173" r="5" fill="#1453F0" stroke="#fff" stroke-width="2"/>
+    <rect x="300" y="2" width="118" height="20" rx="10" fill="#1453F0"/>
+    <text x="359" y="16" font-size="11" fill="#fff" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600">окупаемость · 9 мес</text>
+    <polyline fill="none" stroke="#1453F0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"
+      points="56,258 87,262 119,261 150,256 181,246 213,231 244,217 275,202 307,187 338,173 369,158 401,143 432,129 463,114 495,100 526,85 557,70 589,56 620,41"/>
+    <text x="56" y="278" font-size="10" fill="#94A3B8" font-family="Inter,sans-serif">старт</text>
+    <text x="338" y="278" font-size="10" fill="#94A3B8" text-anchor="middle" font-family="Inter,sans-serif">9 мес</text>
+    <text x="620" y="278" font-size="10" fill="#94A3B8" text-anchor="end" font-family="Inter,sans-serif">18 мес</text>
+  </svg>
+  <div class="leg">
+    <span><i style="background:#1453F0"></i>Накопленный поток</span>
+    <span>Старт: <b>−8,65 млн ₸</b></span>
+    <span>Через 18 мес: <b>+15,4 млн ₸</b></span>
+  </div>
+</div>
+</body></html>

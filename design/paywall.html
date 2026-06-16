@@ -1,0 +1,45 @@
+<!-- @dsCard group="Компоненты" name="Freemium: paywall и бесплатное" -->
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><style>
+:root{--brand:#1453F0;--brand-ink:#0B2E8A;--brand-soft:#EAF0FF;--accent:#E8A317;--success:#16A34A;--success-bg:#ECFDF3;--bg:#F6F8FC;--surface:#FFFFFF;--ink:#0F172A;--muted:#64748B;--border:#E6EBF2;--r-lg:16px;--r-md:12px;--sh:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);--font:'Inter','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);padding:28px;display:flex;gap:18px;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);padding:20px;width:300px}
+.free .tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--success);background:var(--success-bg);padding:4px 10px;border-radius:99px}
+.locked{position:relative;overflow:hidden}
+.blur{filter:blur(5px);opacity:.5;pointer-events:none}
+.row{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px dashed var(--border)}
+.over{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.96));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.lock{width:42px;height:42px;border-radius:50%;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;font-size:20px}
+.over h4{margin:12px 0 4px;font-size:16px}
+.over p{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.btn{background:var(--brand);color:#fff;border:none;border-radius:var(--r-md);padding:11px 18px;font-size:14px;font-weight:600;font-family:inherit}
+.h{font-size:15px;font-weight:700;margin:0 0 12px}
+.li{display:flex;gap:8px;font-size:13px;margin:8px 0;color:#334155}
+.li .c{color:var(--success);font-weight:700}
+</style></head><body>
+
+<div class="card free">
+  <span class="tag">Бесплатно</span>
+  <p class="h" style="margin-top:12px">Что доступно сразу</p>
+  <div class="li"><span class="c">✓</span>Юридический опросник и рекомендация</div>
+  <div class="li"><span class="c">✓</span>Роадмап запуска под вашу нишу</div>
+  <div class="li"><span class="c">✓</span>Превью модели на дефолтных цифрах</div>
+</div>
+
+<div class="card locked">
+  <p class="h">Полная финмодель</p>
+  <div class="blur">
+    <div class="row"><span>P&L по месяцам</span><b>36 мес</b></div>
+    <div class="row"><span>Денежный поток</span><b>+15,4 млн</b></div>
+    <div class="row"><span>Редактирование допущений</span><b>все</b></div>
+    <div class="row"><span>Выгрузка Excel / PDF</span><b>✓</b></div>
+  </div>
+  <div class="over">
+    <div class="lock">🔒</div>
+    <h4>Откройте полную модель</h4>
+    <p>Все допущения, помесячный расчёт и выгрузка</p>
+    <button class="btn">Разблокировать</button>
+  </div>
+</div>
+
+</body></html>

@@ -1,0 +1,51 @@
+<!-- @dsCard group="Компоненты" name="Юр-опросник: вопрос + рекомендация" -->
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><style>
+:root{--brand:#1453F0;--brand-ink:#0B2E8A;--brand-soft:#EAF0FF;--accent:#E8A317;--success:#16A34A;--success-bg:#ECFDF3;--danger:#DC2626;--danger-bg:#FEF2F2;--bg:#F6F8FC;--surface:#FFFFFF;--ink:#0F172A;--muted:#64748B;--border:#E6EBF2;--r-lg:16px;--r-md:12px;--sh:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);--font:'Inter','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);padding:28px;display:flex;gap:18px;flex-wrap:wrap}
+.col{max-width:340px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);padding:20px}
+.prog{font-size:12px;color:var(--muted);margin-bottom:14px}
+.q{font-size:17px;font-weight:700;margin:0 0 16px;line-height:1.35}
+.opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--border);border-radius:var(--r-md);padding:12px 14px;margin-bottom:10px;font-size:14px;cursor:pointer}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+.opt .rd{width:18px;height:18px;border-radius:50%;border:2px solid #CBD5E1;flex:none}
+.opt.sel .rd{border-color:var(--brand);background:radial-gradient(circle,#1453F0 5px,#fff 6px)}
+.rec .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);background:var(--brand-soft);padding:4px 10px;border-radius:99px}
+.rec h3{font-size:22px;margin:12px 0 4px}
+.rec .tag{font-size:13px;color:var(--muted)}
+.split{display:flex;gap:10px;margin:14px 0}
+.box{flex:1;border:1px solid var(--border);border-radius:var(--r-md);padding:12px}
+.box .k{font-size:11px;color:var(--muted)}
+.box .v{font-size:16px;font-weight:700;margin-top:3px}
+.reason{font-size:13px;color:#334155;line-height:1.5;margin:10px 0}
+.warn{display:flex;gap:8px;font-size:12px;color:var(--danger);background:var(--danger-bg);border-radius:var(--r-md);padding:10px 12px;margin-top:10px}
+.disc{font-size:11px;color:var(--muted);margin-top:14px;line-height:1.4}
+</style></head><body>
+
+<div class="col">
+  <div class="card">
+    <div class="prog">Вопрос 3 из 8</div>
+    <p class="q">Сколько наёмных сотрудников планируете?</p>
+    <div class="opt sel"><span class="rd"></span>2 сотрудника</div>
+    <div class="opt"><span class="rd"></span>Никого — работаю сам</div>
+    <div class="opt"><span class="rd"></span>5 и более</div>
+  </div>
+</div>
+
+<div class="col">
+  <div class="card rec">
+    <span class="badge">Рекомендация</span>
+    <h3>ИП · Упрощёнка</h3>
+    <div class="tag">для кофейни с оборотом 46,8 млн ₸/год</div>
+    <div class="split">
+      <div class="box"><div class="k">Ставка</div><div class="v">4%</div></div>
+      <div class="box"><div class="k">Налог/год</div><div class="v">1,87 млн ₸</div></div>
+    </div>
+    <p class="reason">Упрощённая декларация обычно оптимальна для МСБ: ставка 4% с оборота, без соцналога, отчётность раз в полгода.</p>
+    <div class="warn">⚠ Оборот выше порога НДС (43,25 млн ₸) — нужна постановка на учёт по НДС 16%, даже на упрощёнке.</div>
+    <p class="disc">Информационная рекомендация, не является юридической или налоговой консультацией.</p>
+  </div>
+</div>
+
+</body></html>

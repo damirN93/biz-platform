@@ -1,0 +1,101 @@
+<!-- @dsCard group="Экраны" name="Экран: финмодель ниши" -->
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><style>
+:root{--brand:#1453F0;--brand-ink:#0B2E8A;--brand-soft:#EAF0FF;--accent:#E8A317;--success:#16A34A;--success-bg:#ECFDF3;--danger:#DC2626;--danger-bg:#FEF2F2;--bg:#F6F8FC;--surface:#FFFFFF;--ink:#0F172A;--muted:#64748B;--border:#E6EBF2;--r-lg:16px;--r-md:12px;--r-sm:8px;--sh:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);--font:'Inter','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink)}
+.nav{height:56px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:10px}
+.logo{font-weight:800;font-size:16px;color:var(--brand-ink)}
+.logo b{color:var(--brand)}
+.nav .sp{flex:1}
+.nav a{font-size:13px;color:var(--muted);text-decoration:none;margin:0 10px}
+.nav .cta{background:var(--brand);color:#fff;padding:8px 14px;border-radius:var(--r-sm);font-size:13px;font-weight:600}
+.head{padding:24px 24px 6px}
+.head h1{margin:0;font-size:22px}
+.head .crumb{font-size:12px;color:var(--muted);margin-bottom:6px}
+.wrap{display:grid;grid-template-columns:320px 1fr;gap:18px;padding:14px 24px 28px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);padding:18px}
+.panel .pt{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin:0 0 14px}
+.ctrl{margin-bottom:16px}
+.crow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.crow .l{font-size:13px;font-weight:600}.crow .v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.track{position:relative;height:6px;background:var(--brand-soft);border-radius:99px}
+.fill{position:absolute;height:6px;background:var(--brand);border-radius:99px}
+.knob{position:absolute;top:50%;width:16px;height:16px;background:#fff;border:3px solid var(--brand);border-radius:50%;transform:translate(-50%,-50%)}
+.regime{display:flex;gap:6px;margin-bottom:16px}
+.chip{flex:1;text-align:center;font-size:12px;padding:7px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-weight:600;color:var(--muted)}
+.chip.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
+.right{display:flex;flex-direction:column;gap:16px}
+.kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--sh);padding:14px}
+.kpi .c{font-size:11px;color:var(--muted);font-weight:600}
+.kpi .b{font-size:20px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi.acc{border-top:3px solid var(--accent)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);padding:18px}
+.cardh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.cardh .t{font-size:14px;font-weight:700}.cardh .l{font-size:12px;color:var(--muted)}
+.pnl{display:grid;grid-template-columns:1fr auto;gap:7px 0;font-size:13px}
+.pnl .k{color:#334155}.pnl .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.pnl .tot{border-top:1px solid var(--border);padding-top:8px;font-weight:800}
+.pnl .neg{color:var(--muted)}
+.warn{display:flex;gap:8px;font-size:12px;color:var(--danger);background:var(--danger-bg);border-radius:var(--r-sm);padding:9px 11px;margin-top:6px}
+.note{font-size:11px;color:var(--muted);margin-top:4px}
+</style></head><body>
+  <div class="nav"><span class="logo">Фин<b>Модель</b></span><span class="sp"></span><a>Ниши</a><a>Юр-форма</a><a>Роадмап</a><span class="cta">Войти</span></div>
+
+  <div class="head">
+    <div class="crumb">Ниши · Общепит</div>
+    <h1>☕ Кофейня — финансовая модель</h1>
+  </div>
+
+  <div class="wrap">
+    <div class="panel">
+      <p class="pt">Налоговый режим</p>
+      <div class="regime"><span class="chip">Самозанятый</span><span class="chip on">Упрощёнка</span><span class="chip">ОУР</span></div>
+      <p class="pt">Допущения</p>
+      <div class="ctrl"><div class="crow"><span class="l">Средний чек</span><span class="v">1 300 ₸</span></div><div class="track"><div class="fill" style="width:12%"></div><div class="knob" style="left:12%"></div></div></div>
+      <div class="ctrl"><div class="crow"><span class="l">Чеков в день</span><span class="v">100</span></div><div class="track"><div class="fill" style="width:31%"></div><div class="knob" style="left:31%"></div></div></div>
+      <div class="ctrl"><div class="crow"><span class="l">Площадь</span><span class="v">40 м²</span></div><div class="track"><div class="fill" style="width:27%"></div><div class="knob" style="left:27%"></div></div></div>
+      <div class="ctrl"><div class="crow"><span class="l">Аренда</span><span class="v">8 000 ₸/м²</span></div><div class="track"><div class="fill" style="width:29%"></div><div class="knob" style="left:29%"></div></div></div>
+      <div class="ctrl"><div class="crow"><span class="l">Сотрудников</span><span class="v">2</span></div><div class="track"><div class="fill" style="width:20%"></div><div class="knob" style="left:20%"></div></div></div>
+      <div class="ctrl"><div class="crow"><span class="l">Фудкост</span><span class="v">30%</span></div><div class="track"><div class="fill" style="width:43%"></div><div class="knob" style="left:43%"></div></div></div>
+    </div>
+
+    <div class="right">
+      <div class="kgrid">
+        <div class="kpi"><div class="c">Старт</div><div class="b">8,65 млн</div></div>
+        <div class="kpi"><div class="c">Прибыль/мес</div><div class="b">1,62 млн</div></div>
+        <div class="kpi acc"><div class="c">Окупаемость</div><div class="b">9 мес</div></div>
+        <div class="kpi"><div class="c">Рентабельность</div><div class="b">41,6%</div></div>
+      </div>
+
+      <div class="card">
+        <div class="cardh"><span class="t">Накопленный денежный поток</span><span class="l">18 мес · ₸</span></div>
+        <svg viewBox="0 0 640 220" width="100%">
+          <rect x="40" y="10" width="295" height="170" fill="#FEF2F2"/>
+          <rect x="335" y="10" width="285" height="170" fill="#ECFDF3"/>
+          <line x1="40" y1="125" x2="620" y2="125" stroke="#CBD5E1"/>
+          <line x1="335" y1="10" x2="335" y2="180" stroke="#1453F0" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="335" cy="120" r="4.5" fill="#1453F0" stroke="#fff" stroke-width="2"/>
+          <text x="335" y="206" font-size="10" fill="#1453F0" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700">окупаемость · 9 мес</text>
+          <polyline fill="none" stroke="#1453F0" stroke-width="2.5" stroke-linejoin="round"
+            points="40,178 73,180 105,179 137,176 169,170 202,160 234,150 266,140 299,130 335,120 367,109 399,99 432,89 464,78 496,68 528,58 561,47 593,37 620,30"/>
+        </svg>
+      </div>
+
+      <div class="card">
+        <div class="cardh"><span class="t">P&L — устойчивый месяц</span><span class="l">упрощёнка</span></div>
+        <div class="pnl">
+          <span class="k">Выручка</span><span class="n">3 900 000</span>
+          <span class="k neg">− Сырьё (фудкост 30%)</span><span class="n neg">−1 170 000</span>
+          <span class="k neg">− Аренда</span><span class="n neg">−320 000</span>
+          <span class="k neg">− ФОТ + взносы</span><span class="n neg">−490 600</span>
+          <span class="k neg">− Коммуналка + маркетинг</span><span class="n neg">−140 000</span>
+          <span class="k neg">− Налог 4% с оборота</span><span class="n neg">−156 000</span>
+          <span class="k tot">Чистая прибыль</span><span class="n tot">1 623 400</span>
+        </div>
+        <div class="warn">⚠ Безубыточность ≈ 37 чеков/день · НДС обязателен при обороте 46,8 млн ₸/год</div>
+        <div class="note">Дефолты оптимистичны (рентабельность выше рыночных ~30%) — сверьте чек и трафик с реальными данными.</div>
+      </div>
+    </div>
+  </div>
+</body></html>
