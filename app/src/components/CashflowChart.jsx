@@ -1,4 +1,4 @@
-import { compact } from '../lib/format.js';
+import { num } from '../lib/format.js';
 
 // Накопленный денежный поток: месяц 0 = −стартовые инвестиции, далее
 // нарастающий итог. Зоны «возврат вложений» / «прибыль» и маркер окупаемости.
@@ -42,7 +42,7 @@ export default function CashflowChart({ months, paybackMonth, initialInvestment,
 
       <text x={padL} y={H - 8} fontSize="10" fill="#94A3B8">старт</text>
       <text x={W - padR} y={H - 8} fontSize="10" fill="#94A3B8" textAnchor="end">{lastM} мес</text>
-      <text x={W - padR} y={padT + 10} fontSize="10" fill="#16A34A" textAnchor="end">{compact(points[points.length - 1].v)} ₸</text>
+      <text x={W - padR} y={padT + 10} fontSize="10" fill="#16A34A" textAnchor="end">{num(points[points.length - 1].v)} ₸</text>
     </svg>
   );
 }

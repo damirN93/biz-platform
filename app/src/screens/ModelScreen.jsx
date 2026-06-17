@@ -5,7 +5,7 @@ import { coffeeShop } from '../../../src/niches/coffeeShop.js';
 import taxRules from '../../../data/tax-rules-2026.json';
 import AssumptionSlider from '../components/AssumptionSlider.jsx';
 import CashflowChart from '../components/CashflowChart.jsx';
-import { tenge, compact, percent } from '../lib/format.js';
+import { tenge, percent } from '../lib/format.js';
 
 const nf = new Intl.NumberFormat('ru-RU');
 
@@ -151,8 +151,8 @@ export default function ModelScreen() {
 
         <div className="right">
           <div className="kgrid">
-            <div className="kpi"><div className="c">Старт</div><div className="b">{compact(s.initialInvestment)}</div></div>
-            <div className="kpi"><div className="c">Прибыль/мес</div><div className="b">{compact(s.steadyStateNetProfit)}</div></div>
+            <div className="kpi"><div className="c">Старт</div><div className="b">{tenge(s.initialInvestment)}</div></div>
+            <div className="kpi"><div className="c">Прибыль/мес</div><div className="b">{tenge(s.steadyStateNetProfit)}</div></div>
             <div className="kpi acc"><div className="c">Окупаемость</div><div className="b">{s.paybackMonth ? `${s.paybackMonth} мес` : '—'}</div></div>
             <div className="kpi"><div className="c">Рентабельность</div><div className="b">{percent(s.steadyStateMargin)}</div></div>
           </div>
@@ -166,11 +166,11 @@ export default function ModelScreen() {
             <div className="cardh"><span className="t">P&L — устойчивый месяц</span><span className="l">{REGIMES.find((r) => r.key === regime).label}</span></div>
             <div className="pnl">
               <span className="k">Выручка</span><span className="n">{tenge(steady.revenue)}</span>
-              <span className="k neg">− Сырьё (фудкост)</span><span className="n neg">−{tenge(steady.opex.cogs)}</span>
-              <span className="k neg">− Аренда</span><span className="n neg">−{tenge(steady.opex.rent)}</span>
-              <span className="k neg">− ФОТ + взносы</span><span className="n neg">−{tenge(steady.opex.payroll)}</span>
-              <span className="k neg">− Коммуналка + маркетинг</span><span className="n neg">−{tenge(steady.opex.utilities + steady.opex.marketing)}</span>
-              <span className="k neg">− Налог</span><span className="n neg">−{tenge(steady.tax)}</span>
+              <span className="k neg">Сырьё (фудкост)</span><span className="n neg">{tenge(-steady.opex.cogs)}</span>
+              <span className="k neg">Аренда</span><span className="n neg">{tenge(-steady.opex.rent)}</span>
+              <span className="k neg">ФОТ + взносы</span><span className="n neg">{tenge(-steady.opex.payroll)}</span>
+              <span className="k neg">Коммуналка + маркетинг</span><span className="n neg">{tenge(-(steady.opex.utilities + steady.opex.marketing))}</span>
+              <span className="k neg">Налог</span><span className="n neg">{tenge(-steady.tax)}</span>
               <span className="k tot">Чистая прибыль</span><span className="n tot">{tenge(steady.netProfit)}</span>
             </div>
 
@@ -183,7 +183,7 @@ export default function ModelScreen() {
             </details>
 
             {s.vat.registrationRequired && (
-              <div className="warn">⚠ НДС обязателен при обороте {compact(s.vat.annualRevenue)} ₸/год (порог {compact(s.vat.thresholdTenge)} ₸)</div>
+              <div className="warn">⚠ НДС обязателен при обороте {tenge(s.vat.annualRevenue)}/год (порог {tenge(s.vat.thresholdTenge)})</div>
             )}
             <div className="note">
               Затраты указаны как денежные суммы (с НДС, как платит неплательщик НДС). Полный расчёт НДС для оборотов выше порога — в работе; пока прибыль для таких сценариев слегка завышена.

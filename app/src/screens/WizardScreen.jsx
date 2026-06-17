@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { wizardQuestions } from '../../../src/engine/legalWizard.js';
-import { compact } from '../lib/format.js';
+import { tenge } from '../lib/format.js';
 
 const FORM_LABEL = { ip: 'ИП', too: 'ТОО' };
 const REGIME_LABEL = { self_employed: 'Самозанятый', simplified: 'Упрощёнка', general: 'ОУР' };
@@ -96,7 +96,7 @@ export default function WizardScreen({ answers, setAnswers, recommendation, onGo
             <div className="rec-tag">обновляется по мере ответов</div>
             <div className="split">
               <div className="box"><div className="k">НДС</div><div className="v">{rec.vatRequired ? 'да' : 'нет'}</div></div>
-              <div className="box"><div className="k">Налог/год</div><div className="v">{rec.estimatedAnnualTax !== null ? compact(rec.estimatedAnnualTax) : '—'}</div></div>
+              <div className="box"><div className="k">Налог/год</div><div className="v">{rec.estimatedAnnualTax !== null ? tenge(rec.estimatedAnnualTax) : '—'}</div></div>
             </div>
             <p className="reason">{rec.regimeReason}</p>
             {rec.warnings.map((w, i) => (
