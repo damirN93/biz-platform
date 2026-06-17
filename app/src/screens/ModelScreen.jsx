@@ -4,6 +4,7 @@ import { payrollBreakdown } from '../../../src/engine/tax.js';
 import { coffeeShop } from '../../../src/niches/coffeeShop.js';
 import taxRules from '../../../data/tax-rules-2026.json';
 import AssumptionSlider from '../components/AssumptionSlider.jsx';
+import NumberField from '../components/NumberField.jsx';
 import CashflowChart from '../components/CashflowChart.jsx';
 import { tenge, percent } from '../lib/format.js';
 
@@ -80,14 +81,7 @@ export default function ModelScreen() {
           {coffeeShop.capex.map((c) => (
             <div className="capex-row" key={c.key}>
               <label>{c.label}</label>
-              <input
-                className="capex-input"
-                type="number"
-                min={0}
-                step={10000}
-                value={capex[c.key]}
-                onChange={(e) => setCap(c.key, Number(e.target.value) || 0)}
-              />
+              <NumberField className="capex-input" value={capex[c.key]} onChange={(v) => setCap(c.key, v)} />
             </div>
           ))}
           <div className="capex-total"><span>Итого вложений (+резерв 30%)</span><span>{tenge(s.initialInvestment)}</span></div>

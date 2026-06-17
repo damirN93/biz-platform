@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { wizardQuestions } from '../../../src/engine/legalWizard.js';
+import NumberField from '../components/NumberField.jsx';
 import { tenge } from '../lib/format.js';
 
 const FORM_LABEL = { ip: 'ИП', too: 'ТОО' };
@@ -51,13 +52,7 @@ export default function WizardScreen({ answers, setAnswers, recommendation, onGo
 
           {q.type === 'number' && (
             <>
-              <input
-                className="num-input"
-                type="number"
-                value={value}
-                min={0}
-                onChange={(e) => set(Number(e.target.value) || 0)}
-              />
+              <NumberField className="num-input" value={value} onChange={set} />
               {PRESETS[q.key] && (
                 <div className="presets">
                   {PRESETS[q.key].map((p) => (
