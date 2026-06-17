@@ -5,6 +5,7 @@ import NavBar from './components/NavBar.jsx';
 import ModelScreen from './screens/ModelScreen.jsx';
 import WizardScreen from './screens/WizardScreen.jsx';
 import RoadmapScreen from './screens/RoadmapScreen.jsx';
+import AssumptionsScreen from './screens/AssumptionsScreen.jsx';
 
 const defaultAnswers = Object.fromEntries(wizardQuestions.map((q) => [q.key, q.default]));
 
@@ -27,6 +28,7 @@ export default function App() {
         />
       )}
       {view === 'roadmap' && <RoadmapScreen recommendation={recommendation} answers={answers} />}
+      {view === 'assumptions' && <AssumptionsScreen />}
     </>
   );
 }

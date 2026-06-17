@@ -2,6 +2,7 @@ const LINKS = [
   { key: 'model', label: 'Финмодель' },
   { key: 'wizard', label: 'Юр-форма' },
   { key: 'roadmap', label: 'Роадмап' },
+  { key: 'assumptions', label: 'Допущения' },
 ];
 
 export default function NavBar({ view, onNavigate }) {
