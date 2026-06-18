@@ -30,6 +30,11 @@ const REGIMES = [
   { key: 'general', label: 'ОУР' },
 ];
 
+const FORMS = [
+  { key: 'ip', label: 'ИП' },
+  { key: 'too', label: 'ТОО' },
+];
+
 // Поля раскрываются группами, а не все сразу
 const STEPS = [
   { title: 'Доход', keys: ['avgCheck', 'checksPerDay', 'workDays'] },
@@ -45,6 +50,7 @@ const byKey = Object.fromEntries(coffeeShop.assumptions.map((a) => [a.key, a]));
 
 export default function ModelScreen() {
   const [regime, setRegime] = useState('simplified');
+  const [legalForm, setLegalForm] = useState('ip');
   const [values, setValues] = useState(defaults);
   const [capex, setCapex] = useState(capexDefaults);
   const [revealed, setRevealed] = useState(1);
@@ -62,8 +68,8 @@ export default function ModelScreen() {
   }, [capex]);
 
   const result = useMemo(
-    () => runModel(coffeeShop, overrides, { regime, horizonMonths: 36, taxRules, capexOverrides }),
-    [overrides, regime, capexOverrides],
+    () => runModel(coffeeShop, overrides, { regime, legalForm, horizonMonths: 36, taxRules, capexOverrides }),
+    [overrides, regime, legalForm, capexOverrides],
   );
 
   const s = result.summary;
@@ -71,7 +77,7 @@ export default function ModelScreen() {
   const setVal = (key, v) => setValues((prev) => ({ ...prev, [key]: v }));
   const setCap = (key, v) => setCapex((prev) => ({ ...prev, [key]: v }));
 
-  const bd = payrollBreakdown(values.salaryGross, regime, taxRules);
+  const bd = payrollBreakdown(values.salaryGross, regime, legalForm, taxRules);
   const foodcostAmount = result.plannedRevenue * values.foodcostRate;
 
   const renderField = (key) => {
@@ -115,6 +121,15 @@ export default function ModelScreen() {
 
       <div className="wrap">
         <div className="panel">
+          <p className="pt">Форма</p>
+          <div className="regime">
+            {FORMS.map((f) => (
+              <span key={f.key} className={`chip${legalForm === f.key ? ' on' : ''}`} onClick={() => setLegalForm(f.key)}>
+                {f.label}
+              </span>
+            ))}
+          </div>
+
           <p className="pt">Налоговый режим</p>
           <div className="regime">
             {REGIMES.map((r) => (
@@ -123,6 +138,11 @@ export default function ModelScreen() {
               </span>
             ))}
           </div>
+          {regime === 'general' && (
+            <div className="hint" style={{ marginTop: -8, marginBottom: 12 }}>
+              На ОУР {legalForm === 'ip' ? 'ИП платит ИПН 10% с прибыли' : 'ТОО платит КПН 20% с прибыли'}. На упрощёнке форма на налог не влияет.
+            </div>
+          )}
 
           <div className="step-counter">Шаг {Math.min(revealed, STEPS.length)} из {STEPS.length} · заполняйте по порядку</div>
 

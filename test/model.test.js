@@ -100,3 +100,14 @@ test('режим ОУР даёт другой налог (с прибыли)', (
   assert.notEqual(steady.tax, 156000);
   assert.ok(steady.tax > 0);
 });
+
+test('ОУР: ИП (ИПН 10%) платит меньше налога, чем ТОО (КПН 20%); ФОТ тоже разный', () => {
+  const too = runModel(coffeeShop, {}, { regime: 'general', legalForm: 'too', taxRules });
+  const ip = runModel(coffeeShop, {}, { regime: 'general', legalForm: 'ip', taxRules });
+  const tS = too.months[too.months.length - 1];
+  const iS = ip.months[ip.months.length - 1];
+  assert.ok(iS.tax < tS.tax); // ИПН 10% от прибыли < КПН 20%
+  // ФОТ: ТОО — burden 1.175; ИП — 1.115 + фикс. СН 1 МРП/работника
+  assert.equal(tS.opex.payroll, 517000); // 2 × 220000 × 1.175
+  assert.equal(iS.opex.payroll, 499250); // 2 × 220000 × 1.115 + 2 × 4325
+});

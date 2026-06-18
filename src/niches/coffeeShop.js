@@ -44,7 +44,7 @@ export const coffeeShop = {
 
   opex: [
     { key: 'rent', label: 'Аренда', formula: 'areaSqm * rentPerSqm' },
-    { key: 'payroll', label: 'ФОТ + взносы', formula: 'staffCount * salaryGross * payrollBurden' },
+    { key: 'payroll', label: 'ФОТ + взносы', formula: 'staffCount * salaryGross * payrollBurden + staffCount * snPerEmployee' },
     { key: 'cogs', label: 'Сырьё (фудкост)', formula: 'revenue * foodcostRate' },
     { key: 'utilities', label: 'Коммуналка', formula: 'utilities' },
     { key: 'marketing', label: 'Маркетинг', formula: 'marketing' },

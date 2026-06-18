@@ -4,7 +4,7 @@
 // вся специфика в конфиге (см. src/niches/, docs/financial-model.md).
 
 import { evaluate } from '../lib/expr.js';
-import { payrollBurden, regimeTax, turnoverTaxRate, vatThresholdTenge } from './tax.js';
+import { payrollBurden, regimeTax, turnoverTaxRate, vatThresholdTenge, snFixedPerEmployee } from './tax.js';
 
 function round(n) {
   return Math.round(n);
@@ -46,12 +46,14 @@ function opexValue(item, scope) {
  */
 export function runModel(niche, overrides = {}, opts) {
   const { regime, taxRules } = opts;
+  const legalForm = opts.legalForm ?? 'too';
   const horizonMonths = opts.horizonMonths ?? 36;
   if (!regime) throw new Error('Не задан налоговый режим (opts.regime)');
   if (!taxRules) throw new Error('Не заданы налоговые правила (opts.taxRules)');
 
   const scope = resolveAssumptions(niche, overrides);
-  scope.payrollBurden = payrollBurden(regime, taxRules);
+  scope.payrollBurden = payrollBurden(regime, legalForm, taxRules);
+  scope.snPerEmployee = snFixedPerEmployee(regime, legalForm, taxRules);
 
   // CAPEX (статьи можно переопределить через opts.capexOverrides)
   const capexOverrides = opts.capexOverrides ?? {};
@@ -95,7 +97,7 @@ export function runModel(niche, overrides = {}, opts) {
 
     const grossProfit = revenue - variableCosts;
     const ebit = grossProfit - fixedCosts;
-    const tax = regimeTax(regime, { revenue, profitBeforeTax: ebit }, taxRules);
+    const tax = regimeTax(regime, legalForm, { revenue, profitBeforeTax: ebit }, taxRules);
     const netProfit = ebit - tax;
 
     cumulativeCashFlow += netProfit;
@@ -150,7 +152,7 @@ export function runModel(niche, overrides = {}, opts) {
   const steadyMonth = months[months.length - 1];
 
   return {
-    inputs: { regime, horizonMonths, assumptions: scope },
+    inputs: { regime, legalForm, horizonMonths, assumptions: scope },
     capex: { breakdown: capexBreakdown, total: capexTotal, reserve, initialInvestment },
     plannedRevenue: round(plannedRevenue),
     months,
