@@ -7,6 +7,7 @@ import AssumptionSlider from '../components/AssumptionSlider.jsx';
 import NumberField from '../components/NumberField.jsx';
 import CashflowChart from '../components/CashflowChart.jsx';
 import { tenge, percent } from '../lib/format.js';
+import { FORMS, REGIMES, REGIME_LABEL } from '../lib/labels.js';
 
 const nf = new Intl.NumberFormat('ru-RU');
 
@@ -23,17 +24,6 @@ const DISPLAY = {
   marketing: { step: 5000, unit: '₸', text: (v) => nf.format(v) },
   rampUpMonths: { step: 1, unit: 'мес', text: (v) => v },
 };
-
-const REGIMES = [
-  { key: 'self_employed', label: 'Самозанятый' },
-  { key: 'simplified', label: 'Упрощёнка' },
-  { key: 'general', label: 'ОУР' },
-];
-
-const FORMS = [
-  { key: 'ip', label: 'ИП' },
-  { key: 'too', label: 'ТОО' },
-];
 
 // Поля раскрываются группами, а не все сразу
 const STEPS = [
@@ -177,7 +167,7 @@ export default function ModelScreen() {
           </div>
 
           <div className="card">
-            <div className="cardh"><span className="t">P&L — устойчивый месяц</span><span className="l">{REGIMES.find((r) => r.key === regime).label}</span></div>
+            <div className="cardh"><span className="t">P&L — устойчивый месяц</span><span className="l">{REGIME_LABEL[regime]}</span></div>
             <div className="pnl">
               <span className="k">Выручка</span><span className="n">{tenge(steady.revenue)}</span>
               <span className="k neg">Сырьё (фудкост)</span><span className="n neg">{tenge(-steady.opex.cogs)}</span>

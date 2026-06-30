@@ -1,9 +1,7 @@
 import { useMemo, useState } from 'react';
 import { buildRoadmap } from '../../../src/engine/roadmap.js';
 import { coffeeShop } from '../../../src/niches/coffeeShop.js';
-
-const FORM_LABEL = { ip: 'ИП', too: 'ТОО' };
-const REGIME_LABEL = { self_employed: 'Самозанятый', simplified: 'Упрощёнка', general: 'ОУР' };
+import { FORM_LABEL, REGIME_LABEL } from '../lib/labels.js';
 
 export default function RoadmapScreen({ recommendation, answers }) {
   const hasEmployees = (answers.employees || 0) > 0;

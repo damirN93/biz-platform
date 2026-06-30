@@ -2,9 +2,7 @@ import { useState } from 'react';
 import { wizardQuestions } from '../../../src/engine/legalWizard.js';
 import NumberField from '../components/NumberField.jsx';
 import { tenge } from '../lib/format.js';
-
-const FORM_LABEL = { ip: 'ИП', too: 'ТОО' };
-const REGIME_LABEL = { self_employed: 'Самозанятый', simplified: 'Упрощёнка', general: 'ОУР' };
+import { FORM_LABEL, REGIME_LABEL } from '../lib/labels.js';
 
 const PRESETS = {
   annualRevenue: [

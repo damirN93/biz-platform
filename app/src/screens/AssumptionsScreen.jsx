@@ -1,6 +1,6 @@
 import { coffeeShop } from '../../../src/niches/coffeeShop.js';
 import taxRules from '../../../data/tax-rules-2026.json';
-import { num, tenge } from '../lib/format.js';
+import { tenge } from '../lib/format.js';
 
 const CONF = {
   high: { label: 'высокая', cls: 'conf-high' },
@@ -92,7 +92,7 @@ export default function AssumptionsScreen() {
         </div>
 
         <div className="card">
-          <p className="pt">Налоговые параметры — Казахстан, {taxRules._meta.year}</p>
+          <p className="pt">Налоговые параметры — Казахстан, {m.year}</p>
           <table className="atable">
             <thead><tr><th>Показатель</th><th>Значение</th><th>Примечание</th></tr></thead>
             <tbody>
