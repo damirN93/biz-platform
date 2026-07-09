@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import { runModel } from '../../../src/engine/model.js';
 import { payrollBreakdown } from '../../../src/engine/tax.js';
+import { buildExcelSpec } from '../../../src/export/excelSpec.js';
 import { coffeeShop } from '../../../src/niches/coffeeShop.js';
 import taxRules from '../../../data/tax-rules-2026.json';
 import AssumptionSlider from '../components/AssumptionSlider.jsx';
 import NumberField from '../components/NumberField.jsx';
 import CashflowChart from '../components/CashflowChart.jsx';
 import { tenge, percent } from '../lib/format.js';
-import { FORMS, REGIMES, REGIME_LABEL } from '../lib/labels.js';
+import { FORMS, REGIMES, REGIME_LABEL } from '../../../src/lib/labels.js';
 
 const nf = new Intl.NumberFormat('ru-RU');
 
@@ -69,6 +70,12 @@ export default function ModelScreen() {
 
   const bd = payrollBreakdown(values.salaryGross, regime, legalForm, taxRules);
   const foodcostAmount = result.plannedRevenue * values.foodcostRate;
+
+  // exceljs тяжёлый (~900 КБ) — грузим его отдельным чанком только при выгрузке
+  const onExport = async () => {
+    const { downloadExcel } = await import('../lib/exportExcel.js');
+    await downloadExcel(buildExcelSpec(coffeeShop, result, taxRules));
+  };
 
   const renderField = (key) => {
     if (key === '__capex__') {
@@ -192,6 +199,13 @@ export default function ModelScreen() {
             <div className="note">
               Затраты указаны как денежные суммы (с НДС, как платит неплательщик НДС). Полный расчёт НДС для оборотов выше порога — в работе; пока прибыль для таких сценариев слегка завышена.
             </div>
+          </div>
+
+          <button className="export-btn" onClick={onExport}>
+            ⬇ Скачать модель в Excel
+          </button>
+          <div className="note" style={{ textAlign: 'center' }}>
+            4 листа: сводка, P&L на 36 месяцев, инвестиции, допущения с источниками
           </div>
         </div>
       </div>

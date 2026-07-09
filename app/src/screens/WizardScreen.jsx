@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { wizardQuestions } from '../../../src/engine/legalWizard.js';
 import NumberField from '../components/NumberField.jsx';
 import { tenge } from '../lib/format.js';
-import { FORM_LABEL, REGIME_LABEL } from '../lib/labels.js';
+import { FORM_LABEL, REGIME_LABEL } from '../../../src/lib/labels.js';
 
 const PRESETS = {
   annualRevenue: [
