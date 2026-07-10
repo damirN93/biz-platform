@@ -47,6 +47,18 @@ export const roadmapSteps = [
     links: [{ label: 'Kaspi Business', url: 'https://kaspi.kz/business' }],
   },
   {
+    id: 'financing',
+    title: 'Подать заявку на финансирование (при необходимости)',
+    description:
+      'Если стартовых средств не хватает — подайте заявку в банк или фонд «Даму». Приложите финмодель (Excel с графиком кредита) и бизнес-план (PDF) с платформы. Ориентиры: собственное участие 20–30%, покрытие платежа прибылью (DSCR) от 1,2; льготные ставки Даму — от 7% (условия — docs/financing.md).',
+    order: 42,
+    estimate: '2–6 недель',
+    links: [
+      { label: 'Даму — программы поддержки', url: 'https://damu.kz/ru/programmi' },
+      { label: 'eGov — господдержка бизнеса', url: 'https://egov.kz' },
+    ],
+  },
+  {
     id: 'acquiring',
     title: 'Подключить эквайринг',
     description: 'Kaspi QR / POS-терминал для приёма безналичной оплаты — критично для розницы и общепита.',

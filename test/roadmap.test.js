@@ -17,7 +17,16 @@ test('кофейня: ИП, общепит, НДС, с сотрудниками'
   assert.ok(got.includes('food-permits'));
   assert.ok(got.includes('vat-registration'));
   assert.ok(got.includes('hiring'));
-  assert.equal(steps.length, 11);
+  assert.equal(steps.length, 12);
+});
+
+test('шаг финансирования: после счёта, со ссылкой на Даму', () => {
+  const steps = buildRoadmap({ legalForm: 'ip' });
+  const got = ids(steps);
+  const fin = steps[got.indexOf('financing')];
+  assert.ok(got.indexOf('financing') > got.indexOf('bank-account'));
+  assert.ok(fin.links.some((l) => l.url.includes('damu.kz')));
+  assert.match(fin.description, /DSCR/);
 });
 
 test('ТОО без НДС, без сотрудников, не общепит', () => {
@@ -28,7 +37,7 @@ test('ТОО без НДС, без сотрудников, не общепит',
   assert.ok(!got.includes('food-permits'));
   assert.ok(!got.includes('vat-registration'));
   assert.ok(!got.includes('hiring'));
-  assert.equal(steps.length, 8);
+  assert.equal(steps.length, 9);
 });
 
 test('шаги отсортированы по порядку; первый — выбор ОКЭД', () => {
