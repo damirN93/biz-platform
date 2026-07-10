@@ -9,6 +9,7 @@ import AssumptionSlider from '../components/AssumptionSlider.jsx';
 import NumberField from '../components/NumberField.jsx';
 import CashflowChart from '../components/CashflowChart.jsx';
 import BankPlan from '../components/BankPlan.jsx';
+import BusinessScene from '../components/BusinessScene.jsx';
 import { tenge, percent } from '../lib/format.js';
 import { FORMS, REGIMES, REGIME_LABEL } from '../../../src/lib/labels.js';
 
@@ -87,6 +88,28 @@ export default function ModelScreen() {
     const params = { principal: loanPrincipal, annualRate: loanRate, termMonths: loanTerm };
     return { params, ...applyFinancing(result, params) };
   }, [finOn, loanPrincipal, loanRate, loanTerm, result]);
+
+  // Сцена «бизнес вживую»: привязка слоёв к параметрам модели (для новой ниши
+  // здесь меняется маппинг, сам компонент сцены переиспользуется)
+  const scene = {
+    room: values.areaSqm > 0 && values.rentPerSqm > 0,
+    renovation: capex.renovation > 0,
+    equipment: capex.equipment > 0,
+    stock: capex.initStock > 0,
+    signage: values.marketing > 0 || capex.launchAds > 0,
+    staffCount: values.staffCount,
+    trafficLevel: values.checksPerDay <= 0 ? 0 : values.checksPerDay < 60 ? 1 : values.checksPerDay < 150 ? 2 : 3,
+    profitable: steady.netProfit > 0,
+  };
+  const sceneHints = [
+    !scene.room && 'нет помещения — заложите аренду и площадь',
+    scene.room && !scene.renovation && 'без ремонта',
+    scene.room && !scene.equipment && 'нет оборудования',
+    scene.room && !scene.stock && 'нет первой закупки — нечего продавать',
+    !scene.signage && 'нет вывески — заложите маркетинг',
+    scene.staffCount <= 0 && 'некому работать — добавьте сотрудников',
+    !scene.profitable && 'при этих параметрах бизнес убыточен',
+  ].filter(Boolean);
 
   // exceljs тяжёлый (~900 КБ) — грузим его отдельным чанком только при выгрузке
   const onExport = async () => {
@@ -234,6 +257,18 @@ export default function ModelScreen() {
           </div>
 
           <div className="right">
+            <div className="card">
+              <div className="cardh"><span className="t">Ваш бизнес — вживую</span><span className="l">сцена меняется вместе с параметрами</span></div>
+              <BusinessScene {...scene} />
+              <div className="scene-hints">
+                {sceneHints.length === 0 ? (
+                  <span className="shint ok">✓ всё на месте — бизнес работает</span>
+                ) : (
+                  sceneHints.map((h) => <span key={h} className="shint">{h}</span>)
+                )}
+              </div>
+            </div>
+
             <div className="card">
               <div className="cardh"><span className="t">Накопленный денежный поток</span><span className="l">18 мес · ₸</span></div>
               <CashflowChart months={result.months} paybackMonth={s.paybackMonth} initialInvestment={s.initialInvestment} />
