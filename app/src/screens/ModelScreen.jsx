@@ -10,41 +10,44 @@ import CashflowChart from '../components/CashflowChart.jsx';
 import { tenge, percent } from '../lib/format.js';
 import { FORMS, REGIMES, REGIME_LABEL } from '../../../src/lib/labels.js';
 
-const nf = new Intl.NumberFormat('ru-RU');
-
 const DISPLAY = {
-  avgCheck: { step: 50, unit: '₸', text: (v) => nf.format(v) },
-  checksPerDay: { step: 1, unit: '', text: (v) => v },
-  workDays: { step: 1, unit: '', text: (v) => v },
-  areaSqm: { step: 1, unit: 'м²', text: (v) => v },
-  rentPerSqm: { step: 500, unit: '₸/м²', text: (v) => nf.format(v) },
-  staffCount: { step: 1, unit: '', text: (v) => v },
-  salaryGross: { step: 5000, unit: '₸', text: (v) => nf.format(v) },
-  foodcostRate: { step: 0.01, unit: '%', text: (v) => Math.round(v * 100) },
-  utilities: { step: 5000, unit: '₸', text: (v) => nf.format(v) },
-  marketing: { step: 5000, unit: '₸', text: (v) => nf.format(v) },
-  rampUpMonths: { step: 1, unit: 'мес', text: (v) => v },
+  avgCheck: { step: 50, unit: '₸' },
+  checksPerDay: { step: 1 },
+  workDays: { step: 1, unit: 'дн' },
+  areaSqm: { step: 1, unit: 'м²' },
+  rentPerSqm: { step: 500, unit: '₸/м²' },
+  staffCount: { step: 1 },
+  salaryGross: { step: 5000, unit: '₸' },
+  foodcostRate: { step: 0.01, unit: '%', toInput: (v) => Math.round(v * 100), fromInput: (n) => n / 100 },
+  utilities: { step: 5000, unit: '₸' },
+  marketing: { step: 5000, unit: '₸' },
+  rampUpMonths: { step: 1, unit: 'мес' },
 };
 
-// Поля раскрываются группами, а не все сразу
-const STEPS = [
+const SECTIONS = [
   { title: 'Доход', keys: ['avgCheck', 'checksPerDay', 'workDays'] },
   { title: 'Помещение', keys: ['areaSqm', 'rentPerSqm'] },
   { title: 'Персонал', keys: ['staffCount', 'salaryGross'] },
   { title: 'Текущие расходы', keys: ['foodcostRate', 'utilities', 'marketing'] },
-  { title: 'Стартовые вложения', keys: ['__capex__', 'rampUpMonths'] },
 ];
 
 const defaults = Object.fromEntries(coffeeShop.assumptions.map((a) => [a.key, a.default]));
 const capexDefaults = Object.fromEntries(coffeeShop.capex.map((c) => [c.key, c.default]));
 const byKey = Object.fromEntries(coffeeShop.assumptions.map((a) => [a.key, a]));
 
+function monthsWord(n) {
+  const m10 = n % 10;
+  const m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return 'месяц';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return 'месяца';
+  return 'месяцев';
+}
+
 export default function ModelScreen() {
   const [regime, setRegime] = useState('simplified');
   const [legalForm, setLegalForm] = useState('ip');
   const [values, setValues] = useState(defaults);
   const [capex, setCapex] = useState(capexDefaults);
-  const [revealed, setRevealed] = useState(1);
 
   const overrides = useMemo(() => {
     const o = {};
@@ -77,135 +80,155 @@ export default function ModelScreen() {
     await downloadExcel(buildExcelSpec(coffeeShop, result, taxRules));
   };
 
-  const renderField = (key) => {
-    if (key === '__capex__') {
-      return (
-        <div key="capex" className="capex-block">
-          {coffeeShop.capex.map((c) => (
-            <div className="capex-row" key={c.key}>
-              <label>{c.label}</label>
-              <NumberField className="capex-input" value={capex[c.key]} onChange={(v) => setCap(c.key, v)} />
-            </div>
-          ))}
-          <div className="capex-total"><span>Итого вложений (+резерв 30%)</span><span>{tenge(s.initialInvestment)}</span></div>
-        </div>
-      );
-    }
-    const a = byKey[key];
-    const d = DISPLAY[key];
-    let hint = null;
-    if (key === 'checksPerDay' && s.breakEvenUnits) hint = `Безубыточность ≈ ${s.breakEvenUnits.value} ${s.breakEvenUnits.label}`;
-    if (key === 'salaryGross') hint = `На руки ≈ ${tenge(bd.net)} · налоги/взносы ≈ ${tenge(bd.employeeTotal + bd.employerTotal)} · бизнесу ≈ ${tenge(bd.totalCost)}`;
-    if (key === 'foodcostRate') hint = `Зёрна, молоко, стаканы, выпечка: ${percent(values.foodcostRate)} выручки ≈ ${tenge(foodcostAmount)}/мес`;
-    return (
-      <AssumptionSlider
-        key={key}
-        def={a}
-        value={values[key]}
-        display={{ step: d.step, unit: d.unit, text: d.text(values[key]) }}
-        onChange={(v) => setVal(key, v)}
-        hint={hint}
-      />
-    );
+  // Вердикт: окупается / прибыльна, но не окупается / убыточна
+  const verdict = s.paybackMonth
+    ? {
+        cls: 'ok',
+        icon: '✓',
+        title: `Окупается за ${s.paybackMonth} ${monthsWord(s.paybackMonth)}`,
+        sub: s.breakEvenUnits
+          ? `безубыточность ≈ ${String(s.breakEvenUnits.value).replace('.', ',')} ${s.breakEvenUnits.label} · выход на план за ${values.rampUpMonths} мес`
+          : `выход на план за ${values.rampUpMonths} мес`,
+      }
+    : s.steadyStateNetProfit > 0
+      ? {
+          cls: 'bad',
+          icon: '!',
+          title: 'Не окупается за 36 месяцев',
+          sub: 'прибыль есть, но она не покрывает стартовые вложения на горизонте расчёта',
+        }
+      : {
+          cls: 'bad',
+          icon: '!',
+          title: 'Убыточна при этих параметрах',
+          sub: 'месячные расходы и налоги выше выручки — измените допущения',
+        };
+
+  const hints = {
+    salaryGross: `На руки ≈ ${tenge(bd.net)} · бизнесу ≈ ${tenge(bd.totalCost)}`,
+    foodcostRate: `Зёрна, молоко, стаканы: ≈ ${tenge(foodcostAmount)}/мес`,
   };
+
+  const renderField = (key) => (
+    <AssumptionSlider
+      key={key}
+      def={byKey[key]}
+      value={values[key]}
+      display={DISPLAY[key]}
+      onChange={(v) => setVal(key, v)}
+      hint={hints[key]}
+    />
+  );
 
   return (
     <>
-      <div className="head">
-        <div className="crumb">Ниши · Общепит</div>
-        <h1>☕ Кофейня — финансовая модель</h1>
+      <div className="head model-head">
+        <div>
+          <div className="crumb">Ниши · Общепит</div>
+          <h1>☕ Кофейня — финансовая модель</h1>
+        </div>
+        <div className="seg">
+          <span className="lbl">Форма</span>
+          {FORMS.map((f) => (
+            <span key={f.key} className={`chip${legalForm === f.key ? ' on' : ''}`} onClick={() => setLegalForm(f.key)}>
+              {f.label}
+            </span>
+          ))}
+          <span className="lbl seg-gap">Режим</span>
+          {REGIMES.map((r) => (
+            <span key={r.key} className={`chip${regime === r.key ? ' on' : ''}`} onClick={() => setRegime(r.key)}>
+              {r.label}
+            </span>
+          ))}
+        </div>
       </div>
 
-      <div className="wrap">
-        <div className="panel">
-          <p className="pt">Форма</p>
-          <div className="regime">
-            {FORMS.map((f) => (
-              <span key={f.key} className={`chip${legalForm === f.key ? ' on' : ''}`} onClick={() => setLegalForm(f.key)}>
-                {f.label}
-              </span>
-            ))}
+      <div className="model-body">
+        <div className={`hero ${verdict.cls}`}>
+          <div className="vb">{verdict.icon}</div>
+          <div>
+            <div className="htitle">{verdict.title}</div>
+            <div className="hsub">{verdict.sub}</div>
           </div>
-
-          <p className="pt">Налоговый режим</p>
-          <div className="regime">
-            {REGIMES.map((r) => (
-              <span key={r.key} className={`chip${regime === r.key ? ' on' : ''}`} onClick={() => setRegime(r.key)}>
-                {r.label}
-              </span>
-            ))}
+          <div className="metrics">
+            <div className="metric"><div className="c">Старт</div><div className="b">{tenge(s.initialInvestment)}</div></div>
+            <div className="metric"><div className="c">Прибыль/мес</div><div className="b">{tenge(s.steadyStateNetProfit)}</div></div>
+            <div className="metric"><div className="c">Рентабельность</div><div className="b">{percent(s.steadyStateMargin)}</div></div>
+            <div className="metric">
+              <div className="c">НДС</div>
+              <div className={`b${s.vat.registrationRequired ? ' warn' : ' calm'}`}>
+                {s.vat.registrationRequired ? 'обязателен' : 'не требуется'}
+              </div>
+            </div>
           </div>
-          {regime === 'general' && (
-            <div className="hint" style={{ marginTop: -8, marginBottom: 12 }}>
-              На ОУР {legalForm === 'ip' ? 'ИП платит ИПН 10% с прибыли' : 'ТОО платит КПН 20% с прибыли'}. На упрощёнке форма на налог не влияет.
-            </div>
-          )}
-
-          <div className="step-counter">Шаг {Math.min(revealed, STEPS.length)} из {STEPS.length} · заполняйте по порядку</div>
-
-          {STEPS.slice(0, revealed).map((step, i) => (
-            <div className="step-group" key={step.title}>
-              <p className="step-title"><span className="n">{i + 1}</span>{step.title}</p>
-              {step.keys.map(renderField)}
-            </div>
-          ))}
-
-          {revealed < STEPS.length ? (
-            <>
-              <button className="next-btn" onClick={() => setRevealed((r) => r + 1)}>
-                Далее: {STEPS[revealed].title} →
-              </button>
-              <button className="reveal-all" onClick={() => setRevealed(STEPS.length)}>показать все поля сразу</button>
-            </>
-          ) : null}
         </div>
 
-        <div className="right">
-          <div className="kgrid">
-            <div className="kpi"><div className="c">Старт</div><div className="b">{tenge(s.initialInvestment)}</div></div>
-            <div className="kpi"><div className="c">Прибыль/мес</div><div className="b">{tenge(s.steadyStateNetProfit)}</div></div>
-            <div className="kpi acc"><div className="c">Окупаемость</div><div className="b">{s.paybackMonth ? `${s.paybackMonth} мес` : '—'}</div></div>
-            <div className="kpi"><div className="c">Рентабельность</div><div className="b">{percent(s.steadyStateMargin)}</div></div>
+        <div className="cols">
+          <div className="card">
+            <p className="pt">Параметры</p>
+            {SECTIONS.map((sec, i) => (
+              <div key={sec.title}>
+                <div className="sec-h"><span className="i">{i + 1}</span>{sec.title}</div>
+                <div className="grid2">{sec.keys.map(renderField)}</div>
+              </div>
+            ))}
+            <div className="sec-h"><span className="i">{SECTIONS.length + 1}</span>Стартовые вложения</div>
+            <div className="capex-block">
+              {coffeeShop.capex.map((c) => (
+                <div className="capex-row" key={c.key}>
+                  <label>{c.label}</label>
+                  <NumberField className="capex-input" value={capex[c.key]} onChange={(v) => setCap(c.key, v)} />
+                </div>
+              ))}
+              <div className="capex-total"><span>Итого вложений (+резерв 30%)</span><span>{tenge(s.initialInvestment)}</span></div>
+            </div>
+            <div className="grid2" style={{ marginTop: 14 }}>{renderField('rampUpMonths')}</div>
           </div>
 
-          <div className="card">
-            <div className="cardh"><span className="t">Накопленный денежный поток</span><span className="l">18 мес · ₸</span></div>
-            <CashflowChart months={result.months} paybackMonth={s.paybackMonth} initialInvestment={s.initialInvestment} />
-          </div>
+          <div className="right">
+            <div className="card">
+              <div className="cardh"><span className="t">Накопленный денежный поток</span><span className="l">18 мес · ₸</span></div>
+              <CashflowChart months={result.months} paybackMonth={s.paybackMonth} initialInvestment={s.initialInvestment} />
 
-          <div className="card">
-            <div className="cardh"><span className="t">P&L — устойчивый месяц</span><span className="l">{REGIME_LABEL[regime]}</span></div>
-            <div className="pnl">
-              <span className="k">Выручка</span><span className="n">{tenge(steady.revenue)}</span>
-              <span className="k neg">Сырьё (фудкост)</span><span className="n neg">{tenge(-steady.opex.cogs)}</span>
-              <span className="k neg">Аренда</span><span className="n neg">{tenge(-steady.opex.rent)}</span>
-              <span className="k neg">ФОТ + взносы</span><span className="n neg">{tenge(-steady.opex.payroll)}</span>
-              <span className="k neg">Коммуналка + маркетинг</span><span className="n neg">{tenge(-(steady.opex.utilities + steady.opex.marketing))}</span>
-              <span className="k neg">Налог</span><span className="n neg">{tenge(-steady.tax)}</span>
-              <span className="k tot">Чистая прибыль</span><span className="n tot">{tenge(steady.netProfit)}</span>
+              <div className="cardh pnl-h"><span className="t">P&L — устойчивый месяц</span><span className="l">{REGIME_LABEL[regime]}</span></div>
+              <div className="pnl">
+                <span className="k">Выручка</span><span className="n">{tenge(steady.revenue)}</span>
+                <span className="k neg">Сырьё (фудкост)</span><span className="n neg">{tenge(-steady.opex.cogs)}</span>
+                <span className="k neg">Аренда</span><span className="n neg">{tenge(-steady.opex.rent)}</span>
+                <span className="k neg">ФОТ + взносы</span><span className="n neg">{tenge(-steady.opex.payroll)}</span>
+                <span className="k neg">Коммуналка + маркетинг</span><span className="n neg">{tenge(-(steady.opex.utilities + steady.opex.marketing))}</span>
+                <span className="k neg">Налог</span><span className="n neg">{tenge(-steady.tax)}</span>
+                <span className="k tot">Чистая прибыль</span><span className="n tot">{tenge(steady.netProfit)}</span>
+              </div>
+
+              {regime === 'general' && (
+                <div className="hint" style={{ marginTop: 10 }}>
+                  На ОУР {legalForm === 'ip' ? 'ИП платит ИПН 10% с прибыли' : 'ТОО платит КПН 20% с прибыли'}. На упрощёнке форма на налог не влияет.
+                </div>
+              )}
+
+              <details className="explain">
+                <summary>Как считается налог?</summary>
+                <p>
+                  Упрощёнка и самозанятый — {percent(taxRules.regimes.simplified.rate)} с оборота (выручки).
+                  ОУР — 20% КПН с прибыли (другая база), плюс соцналог 6% к ФОТ. Поэтому при смене режима строка налога меняется.
+                </p>
+              </details>
+
+              {s.vat.registrationRequired && (
+                <div className="warn">⚠ НДС обязателен при обороте {tenge(s.vat.annualRevenue)}/год (порог {tenge(s.vat.thresholdTenge)})</div>
+              )}
+              <div className="note">
+                Затраты указаны как денежные суммы (с НДС, как платит неплательщик НДС). Полный расчёт НДС для оборотов выше порога — в работе; пока прибыль для таких сценариев слегка завышена.
+              </div>
             </div>
 
-            <details className="explain">
-              <summary>Как считается налог?</summary>
-              <p>
-                Упрощёнка и самозанятый — {percent(taxRules.regimes.simplified.rate)} с оборота (выручки).
-                ОУР — 20% КПН с прибыли (другая база), плюс соцналог 6% к ФОТ. Поэтому при смене режима строка налога меняется.
-              </p>
-            </details>
-
-            {s.vat.registrationRequired && (
-              <div className="warn">⚠ НДС обязателен при обороте {tenge(s.vat.annualRevenue)}/год (порог {tenge(s.vat.thresholdTenge)})</div>
-            )}
-            <div className="note">
-              Затраты указаны как денежные суммы (с НДС, как платит неплательщик НДС). Полный расчёт НДС для оборотов выше порога — в работе; пока прибыль для таких сценариев слегка завышена.
+            <button className="export-btn" onClick={onExport}>
+              ⬇ Скачать модель в Excel
+            </button>
+            <div className="note" style={{ textAlign: 'center' }}>
+              4 листа: сводка, P&L на 36 месяцев, инвестиции, допущения с источниками
             </div>
-          </div>
-
-          <button className="export-btn" onClick={onExport}>
-            ⬇ Скачать модель в Excel
-          </button>
-          <div className="note" style={{ textAlign: 'center' }}>
-            4 листа: сводка, P&L на 36 месяцев, инвестиции, допущения с источниками
           </div>
         </div>
       </div>
