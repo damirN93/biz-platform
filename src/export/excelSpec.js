@@ -146,21 +146,49 @@ function assumptionsSheet(niche, result, taxRules) {
   return { name: 'Допущения', widths: [34, 14, 14, 16, 70, 12], rows };
 }
 
+/** Лист «Финансирование»: параметры кредита, банковские метрики, график платежей. */
+function financingSheet(financing) {
+  const { params, loan, ownFunds, dscr, paybackMonth } = financing;
+  const rows = [
+    [bold('Финансирование проекта — аннуитетный кредит')],
+    [],
+    ['Сумма кредита', money(params.principal)],
+    ['Ставка, годовых', pct(params.annualRate)],
+    ['Срок, мес', params.termMonths],
+    ['Собственные средства', money(ownFunds)],
+    [],
+    [bold('Показатели для банка')],
+    ['Платёж, ₸/мес', money(loan.payment)],
+    ['Переплата за срок', money(loan.totalInterest)],
+    ['Покрытие платежа прибылью (DSCR)', dscr ?? '—'],
+    ['Окупаемость собственных средств, мес', paybackMonth ?? 'не окупается на горизонте'],
+    [],
+    header(['Месяц', 'Платёж', 'Проценты', 'Тело', 'Остаток долга']),
+  ];
+  for (const r of loan.schedule) {
+    rows.push([r.month, money(r.payment), money(r.interest), money(r.principal), money(r.balance)]);
+  }
+  return { name: 'Финансирование', widths: [38, 16, 14, 14, 16], rows };
+}
+
 /**
  * @param {object} niche     конфиг ниши
  * @param {object} result    результат runModel
  * @param {object} taxRules  налоговые правила (data/tax-rules-*.json)
- * @param {object} [opts]    { exportedOn: 'YYYY-MM-DD' } — для детерминизма в тестах
+ * @param {object} [opts]    { exportedOn: 'YYYY-MM-DD' (для детерминизма в тестах),
+ *                             financing: { params, ...результат applyFinancing } }
  */
 export function buildExcelSpec(niche, result, taxRules, opts = {}) {
   const exportedOn = opts.exportedOn ?? new Date().toISOString().slice(0, 10);
+  const sheets = [
+    summarySheet(niche, result, taxRules, exportedOn),
+    pnlSheet(niche, result),
+    capexSheet(niche, result),
+  ];
+  if (opts.financing) sheets.push(financingSheet(opts.financing));
+  sheets.push(assumptionsSheet(niche, result, taxRules));
   return {
     filename: `finmodel-${niche.slug}-${result.inputs.regime}.xlsx`,
-    sheets: [
-      summarySheet(niche, result, taxRules, exportedOn),
-      pnlSheet(niche, result),
-      capexSheet(niche, result),
-      assumptionsSheet(niche, result, taxRules),
-    ],
+    sheets,
   };
 }

@@ -28,4 +28,5 @@
 - `docs/product.md` — продукт, freemium-границы
 - `docs/financial-model.md` — методология финмодели
 - `docs/legal-wizard.md` — дерево решений по юрформе и налоговым режимам
+- `docs/financing.md` — кредитный модуль (аннуитет, DSCR), ставки РК с источниками
 - `docs/niche-<slug>.md` — допущения конкретной ниши с источниками

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { runModel } from '../../../src/engine/model.js';
 import { payrollBreakdown } from '../../../src/engine/tax.js';
+import { applyFinancing } from '../../../src/engine/financing.js';
 import { buildExcelSpec } from '../../../src/export/excelSpec.js';
 import { coffeeShop } from '../../../src/niches/coffeeShop.js';
 import taxRules from '../../../data/tax-rules-2026.json';
@@ -48,6 +49,12 @@ export default function ModelScreen() {
   const [legalForm, setLegalForm] = useState('ip');
   const [values, setValues] = useState(defaults);
   const [capex, setCapex] = useState(capexDefaults);
+  // Кредит: дефолты — ~70% старта, рыночная ставка 21% (база НБ РК 17% + 4 п.п.,
+  // источники в docs/financing.md), срок 36 мес
+  const [finOn, setFinOn] = useState(false);
+  const [loanPrincipal, setLoanPrincipal] = useState(6_000_000);
+  const [loanRate, setLoanRate] = useState(0.21);
+  const [loanTerm, setLoanTerm] = useState(36);
 
   const overrides = useMemo(() => {
     const o = {};
@@ -74,10 +81,16 @@ export default function ModelScreen() {
   const bd = payrollBreakdown(values.salaryGross, regime, legalForm, taxRules);
   const foodcostAmount = result.plannedRevenue * values.foodcostRate;
 
+  const financing = useMemo(() => {
+    if (!finOn || loanPrincipal <= 0 || loanTerm < 1) return null;
+    const params = { principal: loanPrincipal, annualRate: loanRate, termMonths: loanTerm };
+    return { params, ...applyFinancing(result, params) };
+  }, [finOn, loanPrincipal, loanRate, loanTerm, result]);
+
   // exceljs тяжёлый (~900 КБ) — грузим его отдельным чанком только при выгрузке
   const onExport = async () => {
     const { downloadExcel } = await import('../lib/exportExcel.js');
-    await downloadExcel(buildExcelSpec(coffeeShop, result, taxRules));
+    await downloadExcel(buildExcelSpec(coffeeShop, result, taxRules, { financing }));
   };
 
   // Вердикт: окупается / прибыльна, но не окупается / убыточна
@@ -183,6 +196,40 @@ export default function ModelScreen() {
               <div className="capex-total"><span>Итого вложений (+резерв 30%)</span><span>{tenge(s.initialInvestment)}</span></div>
             </div>
             <div className="grid2" style={{ marginTop: 14 }}>{renderField('rampUpMonths')}</div>
+
+            <div className="sec-h"><span className="i">{SECTIONS.length + 2}</span>Финансирование</div>
+            <div className="fin-toggle">
+              <span className={`chip${!finOn ? ' on' : ''}`} onClick={() => setFinOn(false)}>Свои деньги</span>
+              <span className={`chip${finOn ? ' on' : ''}`} onClick={() => setFinOn(true)}>С кредитом</span>
+            </div>
+            {finOn && (
+              <>
+                <div className="grid2" style={{ marginTop: 12 }}>
+                  <div className="f-h"><span className="f-l">Сумма кредита</span><span className="f-in"><NumberField value={loanPrincipal} onChange={setLoanPrincipal} /><span className="u">₸</span></span></div>
+                  <div className="f-h"><span className="f-l">Ставка</span><span className="f-in"><NumberField value={Math.round(loanRate * 100)} onChange={(n) => setLoanRate(n / 100)} /><span className="u">% год</span></span></div>
+                  <div className="f-h"><span className="f-l">Срок</span><span className="f-in"><NumberField value={loanTerm} onChange={setLoanTerm} /><span className="u">мес</span></span></div>
+                </div>
+                {financing ? (
+                  <>
+                    <div className="fin-out">
+                      <div className="kv2"><span>Платёж по кредиту</span><b>{tenge(financing.loan.payment)}/мес</b></div>
+                      <div className="kv2"><span>Своих денег на старт</span><b>{tenge(financing.ownFunds)}</b></div>
+                      <div className="kv2"><span>Переплата за {loanTerm} мес</span><b>{tenge(financing.loan.totalInterest)}</b></div>
+                      <div className="kv2">
+                        <span>Покрытие платежа прибылью (DSCR)</span>
+                        <b className={financing.dscr >= 1.2 ? 'good' : 'risk'}>{String(financing.dscr).replace('.', ',')}×</b>
+                      </div>
+                    </div>
+                    <div className="hint">
+                      Банки обычно ждут DSCR ≥ 1,2. Ставка 21% ≈ базовая НБ РК (17%, июнь 2026) + маржа; с господдержкой Даму — от 7%.
+                      График платежей попадёт в Excel отдельным листом.
+                    </div>
+                  </>
+                ) : (
+                  <div className="hint">Укажите сумму кредита и срок в месяцах.</div>
+                )}
+              </>
+            )}
           </div>
 
           <div className="right">
@@ -227,7 +274,9 @@ export default function ModelScreen() {
               ⬇ Скачать модель в Excel
             </button>
             <div className="note" style={{ textAlign: 'center' }}>
-              4 листа: сводка, P&L на 36 месяцев, инвестиции, допущения с источниками
+              {financing
+                ? '5 листов: сводка, P&L на 36 месяцев, инвестиции, график кредита с DSCR, допущения с источниками'
+                : '4 листа: сводка, P&L на 36 месяцев, инвестиции, допущения с источниками'}
             </div>
           </div>
         </div>

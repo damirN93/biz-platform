@@ -81,6 +81,29 @@ test('допущения: значение в расчёте отражает ov
   assert.match(String(val(row[4])), /американо/); // источник из конфига ниши
 });
 
+test('финансирование: лист появляется только с кредитом и сходится с движком', async () => {
+  const { applyFinancing } = await import('../src/engine/financing.js');
+  const result = runModel(coffeeShop, {}, { regime: 'simplified', legalForm: 'ip', horizonMonths: 36, taxRules });
+  const params = { principal: 6_000_000, annualRate: 0.21, termMonths: 36 };
+  const financing = { params, ...applyFinancing(result, params) };
+  const withLoan = buildExcelSpec(coffeeShop, result, taxRules, { financing, exportedOn: '2026-07-10' });
+
+  assert.deepEqual(
+    withLoan.sheets.map((sh) => sh.name),
+    ['Сводка', 'P&L по месяцам', 'Инвестиции', 'Финансирование', 'Допущения'],
+  );
+  const sheet = withLoan.sheets[3];
+  assert.equal(val(findRow(sheet, 'Платёж, ₸/мес')[1]), financing.loan.payment);
+  assert.equal(val(findRow(sheet, 'Собственные средства')[1]), 2_654_100);
+  assert.equal(val(findRow(sheet, 'Покрытие платежа прибылью (DSCR)')[1]), financing.dscr);
+  // график: заголовок + 36 месяцев
+  const headIdx = sheet.rows.findIndex((r) => val(r[0]) === 'Месяц');
+  assert.equal(sheet.rows.length - headIdx - 1, 36);
+
+  // без кредита листа нет
+  assert.ok(!spec().sheets.some((sh) => sh.name === 'Финансирование'));
+});
+
 test('допущения: налоговые параметры и мета-блок с датой актуальности', () => {
   const s = spec();
   const sheet = s.sheets[3];
