@@ -171,6 +171,31 @@ input[type='range']::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .export-btn { width: 100%; background: var(--brand); color: #fff; border: none; border-radius: var(--r-sm); padding: 12px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
 .export-btn:hover { filter: brightness(1.08); }
 .export-btn + .note { margin-top: -8px; }
+.print-btn { width: 100%; background: #fff; color: var(--brand-ink); border: 1.5px solid var(--brand); border-radius: var(--r-sm); padding: 11px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
+.print-btn:hover { background: var(--brand-soft); }
+.print-btn + .note { margin-top: -8px; }
+
+/* ---- Печатный бизнес-план (PDF через диалог печати) ---- */
+.print-only { display: none; }
+@media print {
+  .nav, .model-head, .model-body { display: none !important; }
+  body { background: #fff; }
+  .print-only { display: block; }
+}
+.bp { font-size: 12px; color: #111; max-width: 720px; margin: 0 auto; }
+.bp h1 { font-size: 20px; margin: 0 0 4px; }
+.bp .bp-meta { font-size: 11px; color: #555; margin: 0 0 14px; }
+.bp h2 { font-size: 13px; margin: 16px 0 6px; border-bottom: 1px solid #999; padding-bottom: 3px; }
+.bp section { break-inside: avoid; }
+.bp table { width: 100%; border-collapse: collapse; }
+.bp td, .bp th { padding: 4px 8px; border-bottom: 0.5px solid #ddd; text-align: left; vertical-align: top; }
+.bp td:last-child, .bp th:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bp thead th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: #555; }
+.bp .bp-total td { font-weight: 700; border-top: 1px solid #999; }
+.bp .bp-years td:not(:first-child), .bp .bp-years th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bp .bp-note { font-size: 10.5px; color: #444; line-height: 1.5; margin: 6px 0 0; }
+.bp .bp-disc { font-size: 10px; color: #777; font-style: italic; margin-top: 10px; }
+.bp .bp-footer { font-size: 10px; color: #999; margin-top: 14px; }
 
 .capex-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
 .capex-row label { font-size: 13px; color: #334155; }

@@ -8,6 +8,7 @@ import taxRules from '../../../data/tax-rules-2026.json';
 import AssumptionSlider from '../components/AssumptionSlider.jsx';
 import NumberField from '../components/NumberField.jsx';
 import CashflowChart from '../components/CashflowChart.jsx';
+import BankPlan from '../components/BankPlan.jsx';
 import { tenge, percent } from '../lib/format.js';
 import { FORMS, REGIMES, REGIME_LABEL } from '../../../src/lib/labels.js';
 
@@ -278,8 +279,25 @@ export default function ModelScreen() {
                 ? '5 листов: сводка, P&L на 36 месяцев, инвестиции, график кредита с DSCR, допущения с источниками'
                 : '4 листа: сводка, P&L на 36 месяцев, инвестиции, допущения с источниками'}
             </div>
+            <button className="print-btn" onClick={() => window.print()}>
+              🖨 Бизнес-план для банка (PDF)
+            </button>
+            <div className="note" style={{ textAlign: 'center' }}>
+              печатная форма для заявки в банк или Даму — сохраните как PDF в диалоге печати
+            </div>
           </div>
         </div>
+      </div>
+
+      <div className="print-only">
+        <BankPlan
+          niche={coffeeShop}
+          result={result}
+          financing={financing}
+          taxRules={taxRules}
+          regime={regime}
+          legalForm={legalForm}
+        />
       </div>
     </>
   );
